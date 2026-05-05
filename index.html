@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Landslide Victory 2026</title>
+    <style>
+        body { 
+            margin: 0; 
+            background: #000000; 
+            color: white; 
+            overflow: hidden; 
+            font-family: 'Arial Black', 'Inter', sans-serif; 
+            transition: background 3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        #start-btn {
+            padding: 15px 40px;
+            font-size: clamp(18px, 4vw, 24px);
+            background: rgba(255, 153, 51, 0.15);
+            color: #ff9933;
+            border: 2px solid rgba(255, 153, 51, 0.5);
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+            font-family: 'Arial Black', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            animation: pulseSaffron 2s infinite;
+        }
+
+        @keyframes pulseSaffron {
+            0% { box-shadow: 0 0 0 0 rgba(255, 153, 51, 0.7); transform: scale(1); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 153, 51, 0); transform: scale(1.05); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 153, 51, 0); transform: scale(1); }
+        }
+
+        canvas { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 15; width: 100%; height: 100%; }
+        
+        #ui { 
+            position: relative; 
+            width: 100%; 
+            height: 100%;
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            z-index: 10; 
+            text-align: center;
+        }
+
+        #timer { 
+            font-size: clamp(60px, 15vh, 160px); 
+            color: #ff9933; 
+            text-shadow: 0 0 50px #ff9933; 
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 40px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo-box { 
+            position: relative; 
+            width: clamp(180px, 40vh, 400px); 
+            height: clamp(180px, 40vh, 400px); 
+            display: none; 
+            perspective: 1000px; 
+            margin: 0; /* Centering controlled by flex parent */
+        }
+
+        #tmc, #bjp { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; }
+
+        #tmc { 
+            z-index: 20; 
+            filter: brightness(1.2) contrast(1.1) drop-shadow(0 0 30px #22ff22); 
+            will-change: transform; 
+        }
+
+        #bjp { 
+            z-index: 5; 
+            opacity: 0; 
+            transform: scale(0.3) translateZ(-200px); 
+            filter: drop-shadow(0 0 60px #ff9933);
+            will-change: transform, opacity;
+        }
+
+        .surge-active {
+            display: block !important;
+            animation: bjpEmerge 4.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, 
+                       logoPulse 3s infinite 3.5s;
+        }
+
+        @keyframes logoPulse {
+            0% { filter: drop-shadow(0 0 40px #ff9933); transform: scale(1.1); }
+            50% { filter: drop-shadow(0 0 80px #ffcc00); transform: scale(1.15); }
+            100% { filter: drop-shadow(0 0 40px #ff9933); transform: scale(1.1); }
+        }
+
+        #slogan {
+            color: #ff3333; 
+            font-size: clamp(14px, 3vh, 28px); 
+            font-weight: 900;
+            margin-top: 10px; 
+            padding: 8px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            border-radius: 12px;
+            display: none; 
+            opacity: 0; 
+            transition: opacity 1s;
+        }
+
+        #data { 
+            text-align: center; 
+            opacity: 0; 
+            margin-top: 5px; 
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            transition: 2.5s ease-out; 
+            width: fit-content;
+            max-width: 90%;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .score { font-size: clamp(25px, 7vh, 80px); color: #ff9933; margin: 0; text-shadow: 0 0 30px #ff9933; }
+        .welcome-text { font-size: clamp(10px, 2.5vh, 20px); letter-spacing: 2px; color: #ff4400; font-weight: bold; margin-top: 2px; }
+
+        /* RE-CENTERING LANDSCAPE FIX */
+        @media (orientation: landscape) {
+            #ui { 
+                flex-direction: column; /* Force vertical stack */
+                justify-content: center; 
+                align-items: center; 
+            }
+            .logo-box { 
+                width: 45vh; 
+                height: 45vh; 
+            }
+            #data {
+                margin-top: 10px;
+            }
+        }
+
+        #flash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 100; opacity: 0; pointer-events: none;
+        }
+
+        .shaking { animation: dynamicShake 0.15s infinite ease-in-out; }
+        @keyframes dynamicShake {
+            0% { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+            50% { transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)) rotate(calc(var(--r) * -1)); }
+            100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+        }
+
+        @keyframes bjpEmerge {
+            0% { transform: scale(0.5) translateZ(-200px); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: scale(1.1) translateZ(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="overlay">
+    <button id="start-btn">Click Here</button>
+</div>
+
+<audio id="victoryAudio" src="bjp.mp3" preload="auto"></audio>
+<div id="flash"></div>
+<canvas id="mainCanvas"></canvas>
+
+<div id="ui">
+    <div id="timer">5</div>
+    <div class="logo-box" id="logo-wrap">
+        <img src="tmc.png" id="tmc" class="shaking" style="--x:2px; --y:2px; --r:0.5deg;">
+        <img src="bjp.png" id="bjp">
+    </div>
+    <div id="slogan">"চোরের সরকার আর নেই দরকার"</div>
+    <div id="data">
+        <p class="score">🙏BJP:207🙏</p>
+        <p class="welcome-text">🙏!! WELCOME !!🙏</p>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+const audio = document.getElementById('victoryAudio');
+const overlay = document.getElementById('overlay');
+const startBtn = document.getElementById('start-btn');
+const timerUI = document.getElementById('timer');
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+let shards = [];
+let sparks = [];
+let sparksActive = false;
+
+class Shard {
+    constructor(x, y) {
+        this.x = x; this.y = y;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 35 + 15;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.size = Math.random() * 35 + 10;
+        this.rot = Math.random() * 360;
+        this.vRot = (Math.random() - 0.5) * 20;
+        this.life = 1;
+    }
+    update() {
+        this.x += this.vx; this.y += this.vy;
+        this.vy += 0.4;
+        this.rot += this.vRot;
+        this.life -= 0.012;
+    }
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rot * Math.PI / 180);
+        ctx.beginPath();
+        ctx.moveTo(0, -this.size/2);
+        ctx.lineTo(this.size/2, this.size/2);
+        ctx.lineTo(-this.size/2, this.size/2);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(200, 255, 200, ${this.life})`; 
+        ctx.strokeStyle = `rgba(255, 255, 255, ${this.life})`;
+        ctx.stroke(); ctx.fill();
+        ctx.restore();
+    }
+}
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width, canvas.height);
+    if(sparksActive) {
+        for(let i=0; i<8; i++) {
+            sparks.push({
+                x: canvas.width/2 + (Math.random()-0.5)*200,
+                y: canvas.height/2 + (Math.random()-0.5)*200,
+                vx: (Math.random()-0.5)*10,
+                vy: (Math.random()-0.6)*15,
+                size: Math.random()*5,
+                life: 1
+            });
+        }
+    }
+    sparks.forEach((p, i) => {
+        p.x += p.vx; p.y += p.vy; p.life -= 0.03;
+        ctx.fillStyle = `rgba(255, ${Math.floor(p.life*180)}, 40, ${p.life})`;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        if(p.life <= 0) sparks.splice(i, 1);
+    });
+    shards.forEach((s, i) => {
+        s.update(); s.draw();
+        if(s.life <= 0) shards.splice(i, 1);
+    });
+    requestAnimationFrame(animate);
+}
+
+startBtn.onclick = () => {
+    overlay.style.opacity = '0';
+    setTimeout(() => overlay.style.display = 'none', 400);
+    audio.play().then(() => { audio.pause(); audio.currentTime = 0; });
+    timerUI.style.display = 'inline-block';
+    startCountdown();
+    animate();
+};
+
+function startCountdown() {
+    let count = 5;
+    const interval = setInterval(() => {
+        count--;
+        timerUI.innerText = count;
+        if(count === 0) {
+            clearInterval(interval);
+            timerUI.style.display = 'none';
+            document.getElementById('logo-wrap').style.display = 'block';
+            document.getElementById('slogan').style.display = 'block';
+            setTimeout(() => document.getElementById('slogan').style.opacity = '1', 50);
+            document.body.style.background = "#002200"; 
+            runSequence();
+        }
+    }, 1000);
+}
+
+function runSequence() {
+    const tmc = document.getElementById('tmc');
+    const bjp = document.getElementById('bjp');
+    const slogan = document.getElementById('slogan');
+    const data = document.getElementById('data');
+    const flash = document.getElementById('flash');
+
+    sparksActive = true;
+    tmc.style.setProperty('--x', '4px');
+    tmc.style.setProperty('--y', '4px');
+    tmc.style.setProperty('--r', '1deg');
+
+    setTimeout(() => {
+        tmc.style.setProperty('--x', '12px');
+        tmc.style.setProperty('--y', '12px');
+        tmc.style.setProperty('--r', '3deg');
+    }, 2500);
+
+    setTimeout(() => {
+        sparksActive = false;
+        audio.play();
+        document.body.style.background = "#2b1400"; 
+        flash.style.transition = "none";
+        flash.style.opacity = "1";
+        for(let i=0; i<100; i++) shards.push(new Shard(canvas.width/2, canvas.height/2));
+        tmc.style.display = 'none';
+        slogan.style.display = 'none';
+        bjp.classList.add('surge-active');
+        data.style.opacity = '1';
+        setTimeout(() => {
+            flash.style.transition = "opacity 2.0s ease-out";
+            flash.style.opacity = "0";
+        }, 50);
+    }, 4000);
+}
+</script>
+</body>
+</html>
